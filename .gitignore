@@ -1,0 +1,17 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+# Credentials and environment variables
+.env
+.env.*
+!.env.example
+
+# Local raw data and temporary files
+data/raw/
+*.tmp
+
+# Operating system files
+Thumbs.db
+.DS_Store
+
+# Power BI backup files
+*.pbix
