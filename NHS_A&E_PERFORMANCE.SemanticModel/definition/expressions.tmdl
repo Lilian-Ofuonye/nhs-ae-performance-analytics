@@ -1,0 +1,53 @@
+expression fn_Get_CSV_Links =
+		(PageURL as text) as table =>
+		
+		let
+		    Source = Web.Contents(PageURL),
+		
+		    ExtractLinks = Html.Table(
+		        Source,
+		        {
+		            {"LinkText", "a"},
+		            {"URL", "a", each [Attributes][href]}
+		        },
+		        [RowSelector = "a"]
+		    ),
+		
+		    #"Filtered Rows" = Table.SelectRows(
+		        ExtractLinks,
+		        each Text.EndsWith([URL], ".csv")
+		    ),
+		
+		    #"Filtered Rows1" = Table.SelectRows(
+		        #"Filtered Rows",
+		        each Text.StartsWith([LinkText], "Monthly A&E")
+		    ),
+		
+		    #"Removed Duplicates" = Table.Distinct(
+		        #"Filtered Rows1",
+		        {"URL"}
+		    )
+		in
+		    #"Removed Duplicates"
+	lineageTag: 2b45b75e-3bd7-492c-bde2-4197e32a7035
+	queryGroup: 03_Functions
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression Monthly-AE-March-2025 =
+		let
+		    Source = Csv.Document(Web.Contents("https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/04/Monthly-AE-March-2025.csv"),[Delimiter=",", Columns=22, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Period", type text}, {"Org Code", type text}, {"Parent Org", type text}, {"Org name", type text}, {"A&E attendances Type 1", Int64.Type}, {"A&E attendances Type 2", Int64.Type}, {"A&E attendances Other A&E Department", Int64.Type}, {"A&E attendances Booked Appointments Type 1", Int64.Type}, {"A&E attendances Booked Appointments Type 2", Int64.Type}, {"A&E attendances Booked Appointments Other Department", Int64.Type}, {"Attendances over 4hrs Type 1", Int64.Type}, {"Attendances over 4hrs Type 2", Int64.Type}, {"Attendances over 4hrs Other Department", Int64.Type}, {"Attendances over 4hrs Booked Appointments Type 1", Int64.Type}, {"Attendances over 4hrs Booked Appointments Type 2", Int64.Type}, {"Attendances over 4hrs Booked Appointments Other Department", Int64.Type}, {"Patients who have waited 4-12 hs from DTA to admission", Int64.Type}, {"Patients who have waited 12+ hrs from DTA to admission", Int64.Type}, {"Emergency admissions via A&E - Type 1", Int64.Type}, {"Emergency admissions via A&E - Type 2", Int64.Type}, {"Emergency admissions via A&E - Other A&E department", Int64.Type}, {"Other emergency admissions", Int64.Type}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each true)
+		in
+		    #"Filtered Rows"
+	lineageTag: aad7c556-23c1-46e7-85f7-bb2848481e8a
+	queryGroup: 01_Exploratory_Analysis
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

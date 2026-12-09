@@ -1,0 +1,87 @@
+table Staging_NHS_CSV_Links
+	lineageTag: c854a478-eba5-4611-b8ac-b18d1d0399f4
+
+	column FinancialYear
+		dataType: string
+		lineageTag: a23985e2-050c-4737-a1c7-a7ff265fb334
+		summarizeBy: none
+		sourceColumn: FinancialYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column PageURL
+		dataType: string
+		lineageTag: 72dc6169-8e29-4e96-84ff-bc7b90f40cee
+		summarizeBy: none
+		sourceColumn: PageURL
+
+		annotation SummarizationSetBy = Automatic
+
+	column LinkText
+		dataType: string
+		lineageTag: ba3f666a-3ae3-42e3-b154-210e4bfe3286
+		summarizeBy: none
+		sourceColumn: LinkText
+
+		annotation SummarizationSetBy = Automatic
+
+	column CSV_URL
+		dataType: string
+		lineageTag: a0f8e16b-a154-4587-a1d1-93cfcb7c8abb
+		summarizeBy: none
+		sourceColumn: CSV_URL
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReportingMonth
+		dataType: string
+		lineageTag: e4d060dd-5b92-457b-9cce-464d4288c3f5
+		summarizeBy: none
+		sourceColumn: ReportingMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Staging_NHS_CSV_Links = m
+		mode: import
+		queryGroup: 04_Staging
+		source =
+				let
+				    Source = Config_NHS_Publication_Pages,
+				
+				    #"Invoked Custom Function" = Table.AddColumn(
+				        Source,
+				        "CSV_Links",
+				        each fn_Get_CSV_Links([PageURL])
+				    ),
+				
+				    #"Expanded CSV_Links" = Table.ExpandTableColumn(
+				        #"Invoked Custom Function",
+				        "CSV_Links",
+				        {"LinkText", "URL"},
+				        {"LinkText", "CSV_URL"}
+				    ),
+				
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        #"Expanded CSV_Links",
+				        {
+				            {"FinancialYear", type text},
+				            {"PageURL", type text},
+				            {"LinkText", type text},
+				            {"CSV_URL", type text}
+				        }
+				    ),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Custom", each Date.FromText(
+				    "01 " & Text.BeforeDelimiter(
+				        Text.AfterDelimiter([LinkText], "Monthly A&E "),
+				        " ", 1
+				    ),
+				    [Culture = "en-GB"]
+				)),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Custom",{{"Custom", "ReportingMonth"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

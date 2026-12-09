@@ -1,0 +1,33 @@
+table Config_NHS_Publication_Pages
+	lineageTag: 496e1f14-53d9-46e6-afbd-f4d78353b13d
+
+	column FinancialYear
+		dataType: string
+		lineageTag: 8036133f-5cfd-4bb0-9fba-589b2f772094
+		summarizeBy: none
+		sourceColumn: FinancialYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column PageURL
+		dataType: string
+		lineageTag: 54a668c1-da41-4648-b72c-bb584ac8c8e1
+		summarizeBy: none
+		sourceColumn: PageURL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Config_NHS_Publication_Pages = m
+		mode: import
+		queryGroup: 02_Configuration
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("zc5BCoNADIXhu8zaOGXojNCrSBdhDBrUWEzawdtXS2mv4O7Bz4OvbV24hKsP0VVuMHvozftSSk3STyhdLYPWz9GrobEaZ/1PnKAs6wi4EqpHgoJsLD0Yz6SwvwGz8YttOyqakXQo+dtoprUnyRtgN7MqL6JwYCBE7+7VRxZ9SKeRRQjpJ0s+NKeRJQjNLru/AQ==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [FinancialYear = _t, PageURL = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"FinancialYear", type text}, {"PageURL", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

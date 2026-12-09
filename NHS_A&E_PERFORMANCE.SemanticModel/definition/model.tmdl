@@ -6,15 +6,30 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
+queryGroup 01_Exploratory_Analysis
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 02_Configuration
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 03_Functions
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 04_Staging
+
+	annotation PBI_QueryGroupOrder = 3
+
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["Monthly-AE-March-2025","EDA_Column_Name","Source_NHS_CSV_Links"]
+annotation PBI_QueryOrder = ["Monthly-AE-March-2025","fn_Get_CSV_Links","Staging_NHS_CSV_Links","Config_NHS_Publication_Pages"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
-ref table Monthly-AE-March-2025
-ref table EDA_Column_Name
-ref table Source_NHS_CSV_Links
+ref table Staging_NHS_CSV_Links
+ref table Config_NHS_Publication_Pages
 
 ref cultureInfo en-US
 
