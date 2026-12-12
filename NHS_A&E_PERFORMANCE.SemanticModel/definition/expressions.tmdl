@@ -51,3 +51,102 @@ expression Monthly-AE-March-2025 =
 
 	annotation PBI_ResultType = Table
 
+expression Config_NHS_Expected_Schema =
+		let
+		    Source = {
+		        "Period",
+		        "Org Code",
+		        "Parent Org",
+		        "Org name",
+		        "A&E attendances Type 1",
+		        "A&E attendances Type 2",
+		        "A&E attendances Other A&E Department",
+		        "A&E attendances Booked Appointments Type 1",
+		        "A&E attendances Booked Appointments Type 2",
+		        "A&E attendances Booked Appointments Other Department",
+		        "Attendances over 4hrs Type 1",
+		        "Attendances over 4hrs Type 2",
+		        "Attendances over 4hrs Other Department",
+		        "Attendances over 4hrs Booked Appointments Type 1",
+		        "Attendances over 4hrs Booked Appointments Type 2",
+		        "Attendances over 4hrs Booked Appointments Other Department",
+		        "Patients who have waited 4-12 hs from DTA to admission",
+		        "Patients who have waited 12+ hrs from DTA to admission",
+		        "Emergency admissions via A&E - Type 1",
+		        "Emergency admissions via A&E - Type 2",
+		        "Emergency admissions via A&E - Other A&E department",
+		        "Other emergency admissions"
+		    }
+		in
+		    Source
+	lineageTag: dba3214a-2f38-4161-bb7c-dc974405a49a
+	queryGroup: 02_Configuration
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+expression fn_Get_NHS_CSV =
+		(CSV_URL as text) as table =>
+		let
+		    Source = Csv.Document(
+		        Web.Contents(CSV_URL),
+		        [Delimiter = ",", Encoding = 1252, QuoteStyle = QuoteStyle.None]
+		    ),
+		    #"Promoted Headers" = Table.PromoteHeaders(
+		        Source,
+		        [PromoteAllScalars = true]
+		    )
+		in
+		    #"Promoted Headers"
+	lineageTag: c754a4cb-9262-4a20-b1e0-444af90fb1ac
+	queryGroup: 03_Functions
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression Staging_NHS_AE =
+		let
+		    Source = Staging_NHS_CSV_Links,
+		    #"Added Custom" = Table.AddColumn(Source, "CSV_Data", each fn_Get_NHS_CSV([CSV_URL]))
+		in
+		    #"Added Custom"
+	lineageTag: 1af4524e-7695-4ee6-b563-feb7ba3351c6
+	queryGroup: 04_Staging
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Validation_NHS_Schema =
+		let
+		    Source = Staging_NHS_AE,
+		    #"Added Custom" = Table.AddColumn(Source, "ColumnCount", each Table.ColumnCount([CSV_Data])),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"ColumnCount", Int64.Type}}),
+		    #"Added Custom1" = Table.AddColumn(#"Changed Type", "RowCount", each Table.RowCount([CSV_DATA])),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"RowCount", Int64.Type}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type1", "SchemaSignature", each Text.Combine(
+		    List.Sort(
+		        Table.ColumnNames([CSV_DATA])
+		    ),
+		    "|"
+		)),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom2",{"RowCount", "SchemaSignature"}),
+		    #"Added Custom3" = Table.AddColumn(#"Removed Columns", "RowCount", each Table.RowCount([CSV_Data])),
+		    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "SchemaSignature", each Text.Combine(
+		    List.Sort(
+		        Table.ColumnNames([CSV_Data])
+		    ),
+		    "|"
+		)),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom4",{{"SchemaSignature", type text}, {"RowCount", Int64.Type}})
+		in
+		    #"Changed Type2"
+	lineageTag: 4966a3e4-a105-4ae9-afa4-4728fc7d5fd0
+	queryGroup: 05_Data_Validation
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -3,6 +3,7 @@ model Model
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	sourceQueryCulture: en-GB
 	dataAccessOptions
+		fastCombine
 		legacyRedirects
 		returnErrorValuesAsNull
 
@@ -22,9 +23,13 @@ queryGroup 04_Staging
 
 	annotation PBI_QueryGroupOrder = 3
 
+queryGroup 05_Data_Validation
+
+	annotation PBI_QueryGroupOrder = 4
+
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["Monthly-AE-March-2025","fn_Get_CSV_Links","Staging_NHS_CSV_Links","Config_NHS_Publication_Pages"]
+annotation PBI_QueryOrder = ["Monthly-AE-March-2025","fn_Get_CSV_Links","Staging_NHS_CSV_Links","Config_NHS_Publication_Pages","Config_NHS_Expected_Schema","fn_Get_NHS_CSV","Staging_NHS_AE","Validation_NHS_Schema"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
