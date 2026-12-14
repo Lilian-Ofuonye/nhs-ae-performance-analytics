@@ -27,9 +27,13 @@ queryGroup 05_Data_Validation
 
 	annotation PBI_QueryGroupOrder = 4
 
+queryGroup 06_Transformation
+
+	annotation PBI_QueryGroupOrder = 5
+
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["Monthly-AE-March-2025","fn_Get_CSV_Links","Staging_NHS_CSV_Links","Config_NHS_Publication_Pages","Config_NHS_Expected_Schema","fn_Get_NHS_CSV","Staging_NHS_AE","Validation_NHS_Schema"]
+annotation PBI_QueryOrder = ["Monthly-AE-March-2025","fn_Get_CSV_Links","Staging_NHS_CSV_Links","Config_NHS_Publication_Pages","Config_NHS_Expected_Schema","fn_Get_NHS_CSV","Staging_NHS_AE","Validation_NHS_Schema","Transform_NHS_AE"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
